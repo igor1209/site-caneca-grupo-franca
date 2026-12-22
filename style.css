@@ -1,0 +1,201 @@
+:root {
+  /* the logo is white on black: the page is too */
+  --ground: #0b0b0b;
+  --surface: #1c1c1c;
+  --ink: #f5f5f5;
+  --muted: #a6a6a6;
+  --accent: #f5f5f5;
+  --light: #e8e8e8;
+  --dark-ink: #0b0b0b;
+
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: max(1rem, min(1.1rem + 0.7vw, 1.625rem, 3.6svh));
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-display: clamp(3.25rem, 1rem + 6.4vw, 7.5rem);
+
+  --m: clamp(1rem, 2.4vw, 2rem);
+  --bar: 4rem;
+  /* the motif: the cedilla of the Ç, a parallelogram with flat top and bottom */
+  --cut: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+  --cut-soft: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: max(100%, min(.9vw, 1.7svh)); /* large screens scale everything set in rem */ -webkit-text-size-adjust: 100%; touch-action: pan-y; } /* sideways drags belong to the mug */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+.grab, .grab body { cursor: grab; }
+.grabbing, .grabbing * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
+  font-size: var(--step-body);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, figure, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.light :focus-visible, .plan-one :focus-visible { outline-color: var(--dark-ink); }
+::selection { background: var(--accent); color: var(--ground); }
+
+/* the 3D stage sits between section grounds and section content */
+#stage {
+  position: fixed; inset: 0; width: 100vw; height: 100lvh;
+  z-index: 1; pointer-events: none;
+}
+.layer { position: relative; z-index: 2; }
+
+.display {
+  font-weight: 500; font-size: var(--step-display);
+  line-height: 0.9; letter-spacing: -0.05em;
+}
+.head { font-weight: 500; font-size: var(--step-head); line-height: 0.95; letter-spacing: -0.04em; }
+.lead { font-size: var(--step-lead); line-height: 1.3; max-width: 30ch; }
+.statement { font-size: var(--step-lead); line-height: 1.3; max-width: 28ch; }
+.body { max-width: 44ch; }
+
+/* bar */
+.bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 var(--m); height: var(--bar);
+  background: var(--ground);
+}
+.mark img { width: clamp(6.9rem, 10vw, 9.4rem); max-height: 2.6rem; object-fit: contain; }
+.bar nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 32px); font-size: var(--step-small); font-weight: 500; }
+.bar nav a:not(.cut-btn) { text-decoration: none; }
+.bar nav a:not(.cut-btn):hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* the one button shape: cut like the cedilla */
+.cut-btn {
+  display: inline-flex; align-items: center;
+  padding: 1.1rem 2.5rem; background: var(--accent); color: var(--ground);
+  font-weight: 500; text-decoration: none;
+  clip-path: polygon(.9rem 0, 100% 0, calc(100% - .9rem) 100%, 0 100%);
+  transition: transform .35s var(--ease), background-size .45s var(--ease);
+  /* hover: a second tone slides in on the same slant */
+  background-image: linear-gradient(105deg, var(--tone, #c4c4c4) 0 calc(100% - 1px), transparent 100%);
+  background-repeat: no-repeat; background-size: 0% 100%;
+}
+.cut-btn:hover, .cut-btn:focus-visible { transform: translateX(4px); background-size: 118% 100%; }
+.cut-btn:active { transform: translateX(4px) scale(.97); }
+.cut-btn.small { padding: .6rem 1.5rem; }
+.cut-btn.ink { background-color: var(--ground); color: var(--ink); --tone: #383838; }
+
+/* hero */
+.hero { height: 185svh; position: relative; --p: 0; }
+.hero-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; align-items: center; }
+.hero-shape {
+  position: absolute; z-index: 0;
+  width: 92vh; height: 120vh; right: -18vh; top: -6vh;
+  fill: color-mix(in srgb, var(--light) calc(clamp(0, var(--p) * 2 - 1, 1) * 100%), var(--accent));
+  transform: translateX(calc(var(--p) * -48vw)) scale(calc(1 + var(--p) * var(--p) * 5));
+}
+/* white copy on a white shape: the slanted edge wipes the words as it passes */
+.hero-copy { transition: opacity .25s linear, visibility .25s; }
+.hero.gone .hero-copy { opacity: 0; visibility: hidden; }
+.hero-copy { padding: 0 var(--m) 0 8vw; display: grid; gap: min(1.75rem, 3.4svh); justify-items: start; max-width: 56vw; margin-top: calc(var(--bar) * .5); }
+.hero h1 { font-size: min(1rem + 6.4vw, 7.5rem, 16svh); }
+
+/* pinned-feel chapters: tall, the mug travels while the text sits */
+.chapter { min-height: 210svh; display: grid; align-items: start; }
+#base, .chapter[data-scene="corte"] { min-height: 250svh; }
+.chapter-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--m);
+  align-items: center; padding: 0 var(--m) 0 8vw;
+  position: sticky; top: 0; min-height: 100svh;
+}
+.chapter-grid { align-items: stretch; padding-top: 20svh; padding-bottom: 14svh; }
+.chapter-grid .display { align-self: start; margin-top: 0; }
+.chapter-grid .statement { justify-self: end; align-self: end; padding-right: 4vw; }
+.chapter-grid.stack { grid-template-columns: 1fr 1fr; align-content: center; padding-top: var(--bar); padding-bottom: 0; }
+.chapter-grid.stack .display, .chapter-grid.stack .statement { grid-column: 1; align-self: auto; justify-self: start; padding: 0; }
+.chapter-grid.stack .statement { margin-top: 12px; }
+.chapter .display { font-size: min(1rem + 4.6vw, 6rem, 13svh); }
+
+
+.light { background: var(--light); color: var(--dark-ink); }
+
+
+/* pricing: two fields, hard edge */
+.pricing { display: grid; grid-template-columns: 5fr 7fr; min-height: max(100svh, 38rem); }
+.plan { padding: calc(var(--bar) + 4svh) 2.5rem 2.5rem; display: grid; grid-template-rows: auto auto 1fr; gap: min(1rem, 2svh); }
+.plan > * { position: relative; z-index: 2; }
+.plan-two { background: var(--surface); color: var(--ink); }
+.plan-one { background: var(--light); color: var(--dark-ink); }
+.plan-name { font-weight: 500; font-size: min(1rem + 5vw, 6rem, 12svh); line-height: .9; letter-spacing: -0.05em; }
+.plan-for { font-size: max(1rem, min(1.25rem, 3.4svh)); max-width: 26ch; }
+.plan-foot { align-self: end; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+.price { font-weight: 500; font-size: min(1rem + 5.4vw, 9rem, 17svh); line-height: .85; letter-spacing: -0.05em; }
+
+/* footer: one screen in any window. The name is as wide as the page until its height would push the mug out */
+.foot {
+  position: relative; z-index: 2; /* no fill: the 3D mug shows through */
+  min-height: 100svh; display: grid; grid-template-rows: 1fr auto auto;
+  padding: calc(var(--bar) + 2svh) var(--m) min(1.5rem, 2.5svh);
+}
+.foot-top { display: grid; grid-template-columns: 6fr 6fr; align-items: center; }
+.foot-close { display: grid; gap: min(1.5rem, 2.6svh); justify-items: start; }
+.foot-close .display { font-size: min(1rem + 4.2vw, 5rem, 9.5svh); }
+.foot-close .lead { color: var(--muted); max-width: 30ch; font-size: max(1rem, min(var(--step-lead), 3svh)); }
+.foot-mark {
+  width: min(100%, 38svh * 974 / 274); height: auto; margin-top: 2svh; --p: 1;
+  -webkit-mask-image: linear-gradient(105deg, #000 calc(var(--p) * 125% - 25%), rgba(0,0,0,.13) calc(var(--p) * 125%));
+  mask-image: linear-gradient(105deg, #000 calc(var(--p) * 125% - 25%), rgba(0,0,0,.13) calc(var(--p) * 125%));
+}
+.foot-last {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  margin-top: min(1.75rem, 3svh); font-size: .9375rem; color: var(--muted);
+}
+.foot-last a { color: var(--ink); text-decoration: none; }
+.foot-last a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* entrances: only when the script runs */
+.js .rv { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0ms); }
+.js .rv.in { opacity: 1; transform: none; }
+.js [data-split] { display: flex; flex-direction: column; } /* flex: the negative margins below must not collapse */
+.js [data-split] .ln { display: block; white-space: nowrap; overflow: hidden; padding: .14em .04em .2em 0; margin: -.14em 0 -.2em; }
+.js [data-split] .ln > span { display: block; transform: translateY(125%) skewX(-16deg); transform-origin: 0 100%; transition: transform 1.1s var(--ease); transition-delay: var(--d, 0ms); }
+.js [data-split].in .ln > span { transform: none; }
+.js .statement .w { opacity: .16; transition: opacity .45s linear; }
+.js .statement .w.on { opacity: 1; }
+
+/* short windows: everything set in rem steps down so each scene still fits */
+@media (max-height: 600px) and (min-aspect-ratio: 1/1) { html { font-size: 87.5%; } }
+
+/* stacked: phones and tall narrow windows (same query in main.js) */
+@media (max-width: 1000px) and (max-aspect-ratio: 1/1) {
+  .hero-pin { align-items: start; }
+  .hero-shape { width: 130vw; height: 80svh; right: auto; left: -15vw; top: 56svh; }
+  .hero-copy { padding: 15svh var(--m) 0; margin: 0; max-width: none; gap: 1.25rem; }
+  .hero h1 { font-size: min(11.5vw, 10svh); }
+  .hero .lead { font-size: clamp(1rem, 2.4vw, 1.5rem); }
+  .chapter-grid, .chapter-grid.stack { grid-template-columns: 1fr; align-content: space-between; padding: 14svh var(--m) 10svh; }
+  .chapter-grid .statement { justify-self: start; padding: 0; font-size: clamp(1.25rem, 2.8vw, 1.75rem); }
+  .chapter .display { font-size: min(11vw, 9svh); }
+  .pricing { grid-template-columns: 1fr; min-height: 0; }
+  .plan { min-height: 70svh; padding: 1.25rem; }
+  .plan-one { order: -1; }
+  .plan-name { font-size: min(12vw, 9svh); }
+  .price { font-size: min(24vw, 13svh); }
+  .foot { padding-top: 6rem; padding-bottom: var(--m); }
+  .foot-top { grid-template-columns: 1fr; align-items: start; }
+  .foot-close .display { font-size: min(11vw, 9svh); }
+  .foot-mark { width: 100%; margin-top: 8vh; }
+}
+@media (max-width: 760px) {
+  .bar nav a:not(.cut-btn) { display: none; }
+}
+@media (max-width: 560px) {
+  .plan-foot .cut-btn { width: 100%; justify-content: center; }
+  .foot-last { flex-direction: column; align-items: start; gap: 8px; }
+}
